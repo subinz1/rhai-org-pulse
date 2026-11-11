@@ -1666,6 +1666,47 @@ function buildPromotionGatesJob() {
   };
 }
 
+function buildPromotionGatesSummary() {
+  return {
+    runs: [
+      {
+        pr_number: 80,
+        date: '2026-11-05',
+        attempts: 2,
+        attempt_prs: [80, 81],
+        state: 'MERGED',
+        release: '3.7 EA1',
+        components: 2,
+        passed: 1,
+        failed: 1,
+        pending: 0,
+        blocked: 1,
+        classes: { build_failure: 1 },
+        repos: [
+          { repo: 'odh-dashboard', class: null },
+          { repo: 'odh-model-controller', class: 'build_failure' }
+        ]
+      }
+    ],
+    components: [
+      { repo: 'odh-model-controller', runs: 1, blocks: 1, top_class: 'build_failure' },
+      { repo: 'odh-dashboard', runs: 1, blocks: 0, top_class: null }
+    ],
+    classes: [{ class: 'build_failure', label: 'Build failure', count: 1 }],
+    releases: [{ release: '3.7 EA1', runs: 1 }],
+    totals: {
+      runs: 1,
+      runs_all_passed: 0,
+      components: 2,
+      passed: 1,
+      failed: 1,
+      pending: 0,
+      blocked: 1,
+      creator_issues: 0
+    }
+  };
+}
+
 async function mockPromotionGatesApi(page, job) {
   await page.route('**/api/modules/system-health/promotion-gates/**', async (route) => {
     if (route.request().method() !== 'GET') {
@@ -1673,6 +1714,14 @@ async function mockPromotionGatesApi(page, job) {
       return;
     }
     const path = new URL(route.request().url()).pathname;
+    if (path === '/api/modules/system-health/promotion-gates/summary') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(buildPromotionGatesSummary())
+      });
+      return;
+    }
     if (path !== '/api/modules/system-health/promotion-gates/latest') {
       await route.continue();
       return;
@@ -1769,6 +1818,34 @@ test.describe('Promotion Gates @system-health', () => {
     await page.waitForTimeout(DEFAULT_PAGE_WAIT_TIME);
 
     await expect(page.locator('text=No promotion gates data yet')).toBeVisible();
+
+    expectNoBenignConsoleErrors(page);
+  });
+
+  test('should render the Trends tab with stats, heatmap and rollup', async ({ page }) => {
+    await page.goto('/#/system-health/promotion-gates?tab=trends');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(DEFAULT_PAGE_WAIT_TIME);
+
+    // period switch and export links
+    await expect(page.getByRole('button', { name: '30 days' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Export CSV/ })).toHaveAttribute(
+      'href',
+      /promotion-gates\/summary\?days=30&format=csv/
+    );
+
+    // stats and both charts, scoped to the panel: the hidden "Latest job"
+    // tab also renders status badges with this text
+    const trends = page.locator('[aria-label="Trends"]');
+    await expect(trends.locator('text=Promotion days')).toBeVisible();
+    await expect(trends.locator('h2', { hasText: 'How often does promotion fail?' })).toBeVisible();
+    await expect(trends.locator('h2', { hasText: 'Who blocks promotion regularly?' })).toBeVisible();
+    // the legend entry that exists only in this tab
+    await expect(trends.locator('text=Not in run')).toBeVisible();
+
+    // the per-day rollup, including the retried day
+    await expect(trends.locator('h2', { hasText: 'Run rollup' })).toBeVisible();
+    await expect(trends.locator('text=2 attempts')).toBeVisible();
 
     expectNoBenignConsoleErrors(page);
   });
