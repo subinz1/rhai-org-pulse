@@ -1,0 +1,23 @@
+{
+  "name": "PyTorch",
+  "slug": "pytorch-pulse",
+  "description": "A read-only operational workspace for PyTorch CI, quality, performance, release, CRCR, and delivery signals",
+  "icon": "Gauge",
+  "order": 12,
+  "defaultEnabled": true,
+  "requires": [],
+  "client": {
+    "entry": "./client/index.js",
+    "navItems": [
+      { "id": "overview", "label": "Overview", "icon": "LayoutDashboard", "default": true },
+      { "id": "ci-quality", "label": "CI & QA", "icon": "CircleCheck" },
+      { "id": "performance", "label": "Performance", "icon": "ChartNoAxesCombined" },
+      { "id": "releases", "label": "Releases", "icon": "PackageCheck" },
+      { "id": "crcr", "label": "CRCR", "icon": "Waypoints" },
+      { "id": "delivery", "label": "Delivery", "icon": "ListTodo" }
+    ]
+  },
+  "server": {
+    "entry": "./server/index.js"
+  }
+}
