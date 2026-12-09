@@ -21,6 +21,12 @@
         </div>
       </header>
 
+      <nav class="workspace-tabs" aria-label="PyTorch workspace views">
+        <a href="#overview" data-view-link="overview">Operational overview</a>
+        <a href="#reports/2.15" data-view-link="reports">Hermetic release reports</a>
+      </nav>
+
+      <div data-view-panel="overview">
       <section class="notice" aria-label="Data-source notice">
         <div class="notice-mark" aria-hidden="true">i</div>
         <p>
@@ -82,6 +88,39 @@
           </div>
           <ul id="source-list" class="source-list"></ul>
         </article>
+      </section>
+      </div>
+
+      <section class="release-reports" data-view-panel="reports" hidden aria-labelledby="report-title">
+        <div class="report-heading">
+          <div>
+            <p class="eyebrow">Release evidence</p>
+            <h2 id="report-title">PyTorch Hermetic Release Reports</h2>
+          </div>
+          <p>Choose a release to inspect its original static report.</p>
+        </div>
+
+        <div class="report-notice">
+          <div class="notice-mark" aria-hidden="true">i</div>
+          <p>Reports are preserved from the hermetic-release pipeline. This view does not recompute, modify, or approve the release evidence shown inside each report.</p>
+        </div>
+
+        <div class="report-layout">
+          <aside class="report-list-panel" aria-label="Available release reports">
+            <p class="report-list-heading">Available reports</p>
+            <div id="report-list" class="report-list"></div>
+          </aside>
+          <article class="report-viewer">
+            <div class="report-viewer-header">
+              <div>
+                <p id="report-version" class="report-version">Release report</p>
+                <p class="report-viewer-detail">Published hermetic build evidence</p>
+              </div>
+              <a id="report-open" class="report-open" target="_blank" rel="noopener">Open report</a>
+            </div>
+            <iframe id="report-frame" class="report-frame" title="PyTorch Hermetic Release Report"></iframe>
+          </article>
+        </div>
       </section>
     </main>
     <script src="app.js"></script>

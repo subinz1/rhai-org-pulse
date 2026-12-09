@@ -3,6 +3,15 @@
 
   const documentElement = document.documentElement;
   const query = new URLSearchParams(window.location.search);
+  const reports = [
+    { version: '2.11', label: 'PyTorch 2.11.0', path: 'reports/release_report_torch_2_11.html' },
+    { version: '2.12', label: 'PyTorch 2.12.0', path: 'reports/release_report_torch_2_12.html' },
+    { version: '2.12.1', label: 'PyTorch 2.12.1', path: 'reports/release_report_torch_2_12_1.html' },
+    { version: '2.13', label: 'PyTorch 2.13.0', path: 'reports/release_report_torch_2_13.html' },
+    { version: '2.14', label: 'PyTorch 2.14.0', path: 'reports/release_report_torch_2_14.html' },
+    { version: '2.14.1', label: 'PyTorch 2.14.1', path: 'reports/release_report_torch_2_14_1.html' },
+    { version: '2.15', label: 'PyTorch 2.15.0', path: 'reports/release_report_torch_2_15.html' },
+  ];
 
   function applyTheme(theme) {
     if (theme === 'dark' || theme === 'light') {
@@ -103,6 +112,51 @@
     renderSources(Array.isArray(snapshot.sources) ? snapshot.sources : []);
   }
 
+  function findReport(version) {
+    return reports.find((report) => report.version === version) || reports[reports.length - 1];
+  }
+
+  function renderReportList(selectedVersion) {
+    const list = document.getElementById('report-list');
+    list.replaceChildren();
+
+    for (const report of reports) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'report-option';
+      button.dataset.reportVersion = report.version;
+      button.setAttribute('aria-pressed', String(report.version === selectedVersion));
+      button.append(element('span', 'report-option-version', report.version), element('span', 'report-option-label', report.label));
+      button.addEventListener('click', () => {
+        window.location.hash = `reports/${report.version}`;
+      });
+      list.append(button);
+    }
+  }
+
+  function renderRoute() {
+    const [view, selectedVersion] = window.location.hash.replace(/^#/, '').split('/');
+    const reportsView = view === 'reports';
+    const report = findReport(selectedVersion);
+
+    document.querySelector('[data-view-panel="overview"]').hidden = reportsView;
+    document.querySelector('[data-view-panel="reports"]').hidden = !reportsView;
+
+    for (const link of document.querySelectorAll('[data-view-link]')) {
+      const selected = link.dataset.viewLink === (reportsView ? 'reports' : 'overview');
+      link.setAttribute('aria-current', selected ? 'page' : 'false');
+    }
+
+    if (!reportsView) return;
+
+    const frame = document.getElementById('report-frame');
+    const openLink = document.getElementById('report-open');
+    document.getElementById('report-version').textContent = report.label;
+    openLink.href = report.path;
+    frame.src = report.path;
+    renderReportList(report.version);
+  }
+
   async function loadSnapshot() {
     const response = await fetch('data/snapshot.json', { cache: 'no-store' });
     if (!response.ok) {
@@ -110,6 +164,9 @@
     }
     return response.json();
   }
+
+  window.addEventListener('hashchange', renderRoute);
+  renderRoute();
 
   loadSnapshot().then(renderSnapshot).catch((error) => {
     const message = element('p', 'error', `The PyTorch module snapshot could not be loaded: ${error.message}`);

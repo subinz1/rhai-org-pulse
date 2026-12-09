@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyTorch Hermetic Build - Release Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            color: #151515;
+            background-color: #ffffff;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: #151515;
+            color: #ffffff;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .logo-container img {
+            height: 40px;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #151515;
+            border-bottom: 2px solid #EE0000;
+            padding-bottom: 5px;
+        }
+
+        h3 {
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #151515;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .badge-release {
+            background-color: #28a745;
+            color: #ffffff;
+        }
+
+        .badge-nightly {
+            background-color: #ffc107;
+            color: #151515;
+        }
+
+        .metadata {
+            background-color: #F0F0F0;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+
+        .metadata p {
+            margin: 5px 0;
+        }
+
+        .metadata strong {
+            color: #151515;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        thead {
+            background-color: #EE0000;
+            color: #ffffff;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #F0F0F0;
+        }
+
+        tbody tr:hover {
+            background-color: #e8e8e8;
+        }
+
+        a {
+            color: #EE0000;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #EE0000;
+            color: #ffffff;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .button:hover {
+            background-color: #cc0000;
+            text-decoration: none;
+        }
+
+        pre {
+            background-color: #F0F0F0;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        code {
+            background-color: #F0F0F0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .info-box {
+            background-color: #F0F0F0;
+            padding: 15px;
+            border-left: 4px solid #EE0000;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #F0F0F0;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        ul {
+            margin: 10px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 5px 0;
+        }
+
+        details.features-collapsible {
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        details.features-collapsible summary {
+            background-color: #f8f8f8;
+            padding: 14px 20px;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.2s;
+        }
+
+        details.features-collapsible summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.features-collapsible summary::before {
+            content: "\25B6";
+            font-size: 0.75em;
+            color: #EE0000;
+            transition: transform 0.2s;
+        }
+
+        details.features-collapsible[open] summary::before {
+            transform: rotate(90deg);
+        }
+
+        details.features-collapsible summary:hover {
+            background-color: #f0f0f0;
+        }
+
+        details.features-collapsible summary h3 {
+            margin: 0;
+            display: inline;
+            font-size: 1.2em;
+        }
+
+        details.features-collapsible .collapsible-content {
+            padding: 5px 25px 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="https://www.redhat.com/rhdc/managed-files/Logo-Red_Hat-Hat_icon-Standard-RGB.svg" alt="Red Hat Logo">
+            <img src="https://pytorch.org/assets/images/pytorch-logo.png" alt="PyTorch Logo">
+        </div>
+        <h1>PyTorch Hermetic Build - Release Report<span class="badge badge-release">Torch - 2.12.0</span></h1>
+        <div class="metadata">
+            <p><strong>Build Date:</strong> <span style="color: #EE0000; font-weight: 600;">2026-05-14 00:40:52 UTC</span></p>
+            <p><strong>Pipeline ID:</strong> <span style="color: #EE0000; font-weight: 600;">2523216232</span></p>
+            <p><strong>Commit SHA:</strong> <span style="color: #EE0000; font-weight: 600;">0d62256</span></p>
+        </div>
+    </header>
+
+    <section>
+        <h2>Release Artifacts</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Platform</th>
+                    <th>Architecture</th>
+                    <th>Wheel Package</th>
+                    <th>Registry</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td rowspan="2" style="vertical-align:middle;">CUDA 13.0</td>
+                    <td>x86_64</td>
+                    <td><code>torch-2.12.0-2-cp312-cp312-linux_x86_64.whl</code></td>
+                    <td rowspan="2" style="vertical-align:middle;"><a href="https://gitlab.com/redhat/rhel-ai/wheels/pytorch/cuda13.0-torch/cuda13.0-ubi9-x86_64/-/packages/60082174" target="_blank">View</a></td>
+                </tr>
+                <tr>
+                    <td>aarch64</td>
+                    <td><code>torch-2.12.0-1-cp312-cp312-linux_aarch64.whl</code></td>
+                </tr>
+                <tr>
+                    <td rowspan="2" style="vertical-align:middle;">CUDA 12.9</td>
+                    <td>x86_64</td>
+                    <td><code>torch-2.12.0-2-cp312-cp312-linux_x86_64.whl</code></td>
+                    <td rowspan="2" style="vertical-align:middle;"><a href="https://gitlab.com/redhat/rhel-ai/wheels/pytorch/cuda12.9-torch/cuda12.9-ubi9-x86_64/-/packages/60083742" target="_blank">View</a></td>
+                </tr>
+                <tr>
+                    <td>aarch64</td>
+                    <td><code>torch-2.12.0-1-cp312-cp312-linux_aarch64.whl</code></td>
+                </tr>
+                <tr>
+                    <td rowspan="2" style="vertical-align:middle;">CPU</td>
+                    <td>x86_64</td>
+                    <td><code>torch-2.12.0-1-cp312-cp312-linux_x86_64.whl</code></td>
+                    <td rowspan="2" style="vertical-align:middle;"><a href="https://gitlab.com/redhat/rhel-ai/wheels/pytorch/cpu-torch/cpu-ubi9-x86_64/-/packages/60076371" target="_blank">View</a></td>
+                </tr>
+                <tr>
+                    <td>aarch64</td>
+                    <td><code>torch-2.12.0-2-cp312-cp312-linux_aarch64.whl</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Environment &amp; Dependencies</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Setting</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>PyTorch Version</td>
+                    <td><strong>v2.12.0</strong></td>
+                </tr>
+                <tr>
+                    <td>PyTorch Commit Hash</td>
+                    <td><code>0d62256</code></td>
+                </tr>
+                <tr>
+                    <td>Upstream Branch</td>
+                    <td>v2.12.0</td>
+                </tr>
+                <tr>
+                    <td>Upstream Commit</td>
+                    <td>HEAD of v2.12.0</td>
+                </tr>
+                <tr>
+                    <td>Architecture</td>
+                    <td>x86_64, aarch64</td>
+                </tr>
+                <tr>
+                    <td>Python Version</td>
+                    <td>3.12</td>
+                </tr>
+                <tr>
+                    <td>CUDA Versions</td>
+                    <td>13.0, 12.9</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Build Details</h2>
+        <p><strong>Build Pipeline Log:</strong> <a href="https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/2523216232" target="_blank">Pipeline #2523216232</a></p>
+
+        <h3>CUDA 13.0 (x86_64 / aarch64)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Setting</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Builder Image</td>
+                    <td><strong>x86_64:</strong> <code>registry.gitlab.com/redhat/rhel-ai/wheels/builder/builder-cuda13.0-ubi9-x86_64:v30.2.0</code><br><strong>aarch64:</strong> <code>registry.gitlab.com/redhat/rhel-ai/wheels/builder/builder-cuda13.0-ubi9-aarch64:v30.2.0</code></td>
+                </tr>
+                <tr>
+                    <td>Base Image</td>
+                    <td><code>quay.io/aipcc/base-images/cuda-13.0-el9.6:3.5.0-ea.1-1778521489</code></td>
+                </tr>
+                <tr>
+                    <td>Torch Dependency Index</td>
+                    <td><code>https://console.redhat.com/api/pypi/public-rhai/rhoai/3.5-EA1/cuda13.0-ubi9-test/simple/</code></td>
+                </tr>
+                <tr>
+                    <td>Build Summary</td>
+                    <td>Release build for <code>v2.12.0</code> (commit <code>0d62256</code>) with CUDA 13.0 and Python 3.12</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>CUDA 12.9 (x86_64 / aarch64)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Setting</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Builder Image</td>
+                    <td><strong>x86_64:</strong> <code>registry.gitlab.com/redhat/rhel-ai/wheels/builder/builder-cuda12.9-ubi9-x86_64:v30.2.0</code><br><strong>aarch64:</strong> <code>registry.gitlab.com/redhat/rhel-ai/wheels/builder/builder-cuda12.9-ubi9-aarch64:v30.2.0</code></td>
+                </tr>
+                <tr>
+                    <td>Base Image</td>
+                    <td><code>quay.io/aipcc/base-images/cuda-12.9-el9.6:3.5.0-ea.1-1778521475</code></td>
+                </tr>
+                <tr>
+                    <td>Torch Dependency Index</td>
+                    <td><code>https://console.redhat.com/api/pypi/public-rhai/rhoai/3.5-EA1/cuda12.9-ubi9-test/simple/</code></td>
+                </tr>
+                <tr>
+                    <td>Build Summary</td>
+                    <td>Release build for <code>v2.12.0</code> (commit <code>0d62256</code>) with CUDA 12.9 and Python 3.12</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>CPU (x86_64 / aarch64)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Setting</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Builder Image</td>
+                    <td><strong>x86_64:</strong> <code>registry.gitlab.com/redhat/rhel-ai/wheels/builder/builder-cpu-ubi9-x86_64:v30.2.0</code><br><strong>aarch64:</strong> <code>registry.gitlab.com/redhat/rhel-ai/wheels/builder/builder-cpu-ubi9-aarch64:v30.2.0</code></td>
+                </tr>
+                <tr>
+                    <td>Base Image</td>
+                    <td><code>quay.io/aipcc/base-images/cpu:3.5.0-ea.1-1778521486</code></td>
+                </tr>
+                <tr>
+                    <td>Torch Dependency Index</td>
+                    <td><code>https://console.redhat.com/api/pypi/public-rhai/rhoai/3.5-EA1/cpu-ubi9-test/simple/</code></td>
+                </tr>
+                <tr>
+                    <td>Build Summary</td>
+                    <td>Release build for <code>v2.12.0</code> (commit <code>0d62256</code>) CPU-only with Python 3.12</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Build Configuration Flags</h2>
+
+        <h3>CUDA Builds (13.0 &amp; 12.9)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Flag</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>USE_CUDA</td><td>ON</td><td>CUDA support enabled</td></tr>
+                <tr><td>USE_CUFILE</td><td>ON</td><td>GDS/cuFile support</td></tr>
+                <tr><td>USE_CUDNN</td><td>ON</td><td>cuDNN convolution/attention backends</td></tr>
+                <tr><td>USE_NCCL</td><td>ON</td><td>NCCL collective communication</td></tr>
+                <tr><td>USE_SYSTEM_NCCL</td><td>ON</td><td>System NCCL (from builder RPM)</td></tr>
+                <tr><td>USE_KINETO</td><td>ON</td><td>Kineto profiler integration</td></tr>
+                <tr><td>USE_DISTRIBUTED</td><td>ON</td><td>Distributed training (c10d)</td></tr>
+                <tr><td>USE_MPI</td><td>ON</td><td>MPI backend for distributed</td></tr>
+                <tr><td>USE_FLASH_ATTENTION</td><td>ON</td><td>Flash Attention kernels</td></tr>
+                <tr><td>USE_MEM_EFF_ATTENTION</td><td>ON</td><td>Memory efficient attention</td></tr>
+                <tr><td>USE_MKLDNN</td><td>ON</td><td>OneDNN/MKL-DNN CPU kernels</td></tr>
+                <tr><td>USE_OPENMP</td><td>ON</td><td>OpenMP parallelism</td></tr>
+                <tr><td>USE_FBGEMM</td><td>ON</td><td>FBGEMM quantization kernels</td></tr>
+                <tr><td>USE_BLAS</td><td>ON (OpenBLAS)</td><td>BLAS via OpenBLAS</td></tr>
+                <tr><td>USE_LAPACK</td><td>ON (OpenBLAS)</td><td>LAPACK via OpenBLAS</td></tr>
+                <tr><td>USE_NUMPY</td><td>ON</td><td>NumPy integration</td></tr>
+                <tr><td>BUILD_TEST</td><td>ON</td><td>Test binaries included</td></tr>
+                <tr><td>CFLAGS</td><td>-fno-gnu-unique</td><td>Shared library compatibility</td></tr>
+                <tr><td>MAX_JOBS</td><td>56 (x86_64) / 32 (aarch64)</td><td>Parallel compilation jobs</td></tr>
+                <tr><td>CUDA Architectures</td><td>7.5, 8.0, 8.6, 8.7, 8.9, 9.0a, 10.0, 10.0a, 12.0+PTX</td><td>Target GPU compute capabilities</td></tr>
+            </tbody>
+        </table>
+
+        <h3>CPU Builds</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Flag</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>USE_CUDA</td><td>OFF</td><td>No CUDA</td></tr>
+                <tr><td>USE_ROCM</td><td>OFF</td><td>No ROCm</td></tr>
+                <tr><td>USE_XPU</td><td>OFF</td><td>No Intel XPU</td></tr>
+                <tr><td>USE_KINETO</td><td>ON</td><td>Kineto profiler integration</td></tr>
+                <tr><td>USE_DISTRIBUTED</td><td>ON</td><td>Distributed training (Gloo/MPI)</td></tr>
+                <tr><td>USE_MKLDNN</td><td>ON</td><td>OneDNN/MKL-DNN CPU kernels</td></tr>
+                <tr><td>USE_OPENMP</td><td>ON</td><td>OpenMP parallelism</td></tr>
+                <tr><td>USE_FBGEMM</td><td>ON</td><td>FBGEMM quantization kernels</td></tr>
+                <tr><td>USE_BLAS</td><td>ON (OpenBLAS)</td><td>BLAS via OpenBLAS</td></tr>
+                <tr><td>USE_LAPACK</td><td>ON (OpenBLAS)</td><td>LAPACK via OpenBLAS</td></tr>
+                <tr><td>USE_NUMPY</td><td>ON</td><td>NumPy integration</td></tr>
+                <tr><td>BUILD_TEST</td><td>ON</td><td>Test binaries included</td></tr>
+                <tr><td>CFLAGS</td><td>-fno-gnu-unique</td><td>Shared library compatibility</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Library Versions used to build Torch</h2>
+
+        <h3>CUDA 13.0</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Library</th>
+                    <th>Version</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>NVCC</td><td>13.0.88</td></tr>
+                <tr><td>cuDNN</td><td>9.19.0</td></tr>
+                <tr><td>NCCL</td><td>2.28.9</td></tr>
+                <tr><td>cuSPARSELt</td><td>0.7.1</td></tr>
+                <tr><td>cuBLAS</td><td>13.1.0.3</td></tr>
+                <tr><td>OpenBLAS</td><td>0.3.26</td></tr>
+                <tr><td>NumPy</td><td>2.0.2</td></tr>
+                <tr><td>Triton</td><td>3.7.0</td></tr>
+            </tbody>
+        </table>
+
+        <h3>CUDA 12.9</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Library</th>
+                    <th>Version</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>NVCC</td><td>12.9.86</td></tr>
+                <tr><td>cuDNN</td><td>9.19.1</td></tr>
+                <tr><td>NCCL</td><td>2.29.7</td></tr>
+                <tr><td>cuSPARSELt</td><td>0.7.1</td></tr>
+                <tr><td>cuBLAS</td><td>12.9.1.4</td></tr>
+                <tr><td>OpenBLAS</td><td>0.3.26</td></tr>
+                <tr><td>NumPy</td><td>2.0.2</td></tr>
+                <tr><td>Triton</td><td>3.7.0</td></tr>
+            </tbody>
+        </table>
+
+        <h3>CPU</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Library</th>
+                    <th>Version</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>OpenBLAS</td><td>0.3.26</td></tr>
+                <tr><td>LAPACK</td><td>via OpenBLAS</td></tr>
+                <tr><td>NumPy</td><td>2.0.2</td></tr>
+                <tr><td>OneDNN (MKL-DNN)</td><td>Enabled</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Known Issues</h2>
+        <div class="info-box">
+            <p>Review known issues before testing to set expectations.</p>
+            <p>Before deploying or testing this build, please review the current list of known issues in the JIRA tracking system:</p>
+            <a href="https://redhat.atlassian.net/issues?jql=project%20%3D%20%22AI%20Platform%20Core%20Components%22%0Aand%20type%20%3D%20Bug%0Aand%20labels%20%3D%20pytorch_hermetic%0Aand%20labels%20%3D%20pytorch_2.12%0Aand%20status%20!%3D%20closed%0AORDER%20BY%20status%20ASC%2C%20assignee%20ASC" class="button" target="_blank">View Known Issues</a>
+        </div>
+
+        <h3>Key Open JIRA Issues</h3>
+        <ul>
+            <li><a href="https://redhat.atlassian.net/browse/AIPCC-16252" target="_blank"><strong>AIPCC-16252</strong></a> - Investigate the compilation time delta between our hermetic wheels for 2.12 rc_9</li>
+            <li><a href="https://redhat.atlassian.net/browse/AIPCC-15638" target="_blank"><strong>AIPCC-15638</strong></a> - Version mismatches between upstream PyTorch matrix and hermetic builder images</li>
+            <li><a href="https://redhat.atlassian.net/browse/AIPCC-15928" target="_blank"><strong>AIPCC-15928</strong></a> - test_linalg.py - TestLinalgCPU failure(s)</li>
+            <li><a href="https://redhat.atlassian.net/browse/AIPCC-12539" target="_blank"><strong>AIPCC-12539</strong></a> - test_cutlass_backend.py - TestCutlassBackend failure(s)</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Test summary</h2>
+
+        <h3>Functional Test Summary</h3>
+        <div class="info-box">
+            <p><strong>PyTorch UT Results:</strong> <a href="https://drive.google.com/drive/folders/1RYMQv2jHvyzG4FjnTC3R8O1l8VWofkWb" target="_blank">View PyTorch UT Results</a></p>
+            <p><strong>Sanity Tests Results:</strong> <a href="https://drive.google.com/drive/folders/1tKKipbi3EZ9xuMKFz4Crg96S3Mw_K7eb?usp=drive_link" target="_blank">View Sanity Test Results</a></p>
+        </div>
+        <p><strong>Summary:</strong></p>
+        <ul>
+            <li>No major issues found in functional testing.</li>
+            <li>PyTorch unit tests and sanity tests passed with results consistent with upstream expectations.</li>
+        </ul>
+
+        <h3>Issues by Test Area</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Test Area</th>
+                    <th>Number of Issues</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>sGPU Tests</strong></td>
+                    <td>49</td>
+                </tr>
+                <tr>
+                    <td><strong>Distributed Tests</strong></td>
+                    <td>36</td>
+                </tr>
+                <tr>
+                    <td><strong>CPU Tests</strong></td>
+                    <td>9</td>
+                </tr>
+                <tr>
+                    <td><strong>Inductor Tests</strong></td>
+                    <td>1</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Performance Test Summary</h3>
+        <div class="info-box">
+            <p><strong>Performance Test Reports:</strong> <a href="https://drive.google.com/drive/folders/1yoeXnM-rWhRD0rBk1AKK97WXJ3Z1DYDu" target="_blank">View Performance Test Results</a></p>
+        </div>
+        <p><strong>Summary:</strong></p>
+        <ul>
+            <li>No significant performance regression was found in the performance tests.</li>
+            <li>The performance metrics and characteristics between upstream PyTorch and the hermetic build were similar.</li>
+            <li>There was an increased compilation time in Hermetic compared to Upstream. This issue is tracked in <a href="https://redhat.atlassian.net/browse/AIPCC-16252" target="_blank">AIPCC-16252</a>.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Upstream Release Notes</h2>
+        <div class="info-box">
+            <p><strong>Upstream PyTorch v2.12.0 Release:</strong> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.12.0" target="_blank">View Full Release Notes</a></p>
+            <p>For detailed information about new features and improvements in PyTorch v2.12.0, please refer to the upstream release page.</p>
+        </div>
+    </section>
+
+    <section>
+        <h3>Key Features in PyTorch 2.12.0</h3>
+
+        <h3>Highlights</h3>
+        <ul>
+            <li><strong>User-Stream Support in torch.compile:</strong> Inductor now traces and respects user-created CUDA streams, including <code>stream.synchronize()</code>, <code>record_event()</code>, <code>wait_event()</code>, multi-stream buffer reuse, and combokernel fusion across stream boundaries.</li>
+            <li><strong>Variable-Length Attention for Inference:</strong> Paged attention support with <code>page_table</code>, <code>seqused_k</code>, an out-variant, GQA flag, flop registration, and AOTInductor integration targeting inference serving workloads.</li>
+            <li><strong>DTensor Pipeline Parallelism:</strong> First-class pipeline parallelism built on DTensor with metadata foundation, DTensor-aware stage/schedule refactoring, and expanded sharding propagation for conv, LayerNorm, RMSNorm, interpolate, and index ops.</li>
+            <li><strong>Unified torch.accelerator Graph/Stream API:</strong> New <code>torch.accelerator.Graph</code> for device-agnostic capture/replay, <code>is_capturing()</code> on <code>c10::Stream</code> / <code>torch.Stream</code>, and XPU coverage bringing cross-backend parity to stream and graph management.</li>
+            <li><strong>Inductor CUTLASS FP8 / FP4:</strong> CUTLASS backend gains <code>float8_e5m2</code> support, and FP4 block-scaled GEMM now uses nvMatmulHeuristics for kernel selection.</li>
+        </ul>
+
+        <details class="features-collapsible">
+        <summary><h3>Feature Summary</h3></summary>
+        <div class="collapsible-content">
+
+        <h3>Compile &amp; Tracing</h3>
+        <ul>
+            <li><strong>Helion + torch.compile Integration:</strong> Codegen hooks for fusion-aware autotuning in external Triton template backends, with per-template prologue/epilogue fusion flags enabling the Helion compiler to participate in Inductor's scheduling and fusion pipeline.</li>
+            <li><strong>Opaque Object Tracing:</strong> Objects like <code>Generator</code>, <code>DeviceMesh</code>, and <code>ProcessGroup</code> can now be traced through Dynamo, AOT Autograd, and Inductor as "opaque objects" — they can be graph inputs/outputs and survive partitioning, critical for compiling distributed and RNG-dependent code.</li>
+            <li><strong>Opaque Kernels / AOT-Autograd Opaque Objects:</strong> Custom ops can register kernels with opaque types, and the AOT autograd graph partitioner tolerates opaque objects flowing across partitions.</li>
+            <li><strong>Stateless RNG APIs:</strong> New side-effect-free <code>uniform</code> / <code>normal</code> entry points that take an explicit generator state, enabling pure random sampling inside compiled / replayable code paths.</li>
+        </ul>
+
+        <h3>Distributed Training Enhancements</h3>
+        <ul>
+            <li><strong>Twice-Differentiable DTensor Redistribution:</strong> DTensor redistribution now supports double-backward, enabling higher-order gradients through distributed collectives.</li>
+            <li><strong>FSDP Copy-Engine All-Gather:</strong> An all-gather path that uses the GPU copy engine, reducing compute-SM pressure during parameter materialization.</li>
+            <li><strong>NCCL Comm Suspend/Resume + Memory Stats:</strong> New APIs to suspend and resume NCCL communicators and query their memory usage, aimed at fault-tolerance and long-running-job use cases.</li>
+            <li><strong>Store::barrier / TCPStore BARRIER:</strong> First-class <code>barrier()</code> on Store and a BARRIER command in <code>TCPStoreClient</code> reduce sync round-trips during rendezvous.</li>
+            <li><strong>FlightRecorder: ncclx + gloo Backends:</strong> FlightRecorder trace analysis now supports ncclx and gloo alongside nccl.</li>
+            <li><strong>Symmetric-Memory: is_symm_mem_tensor:</strong> Public check for whether a tensor was allocated in symmetric memory.</li>
+        </ul>
+
+        <h3>Attention &amp; Inference</h3>
+        <ul>
+            <li><strong>FlexAttention enable_gqa on Varlen:</strong> <code>varlen_attn</code> now takes an <code>enable_gqa</code> flag for grouped-query attention.</li>
+        </ul>
+
+        <h3>Accelerator Frontend</h3>
+        <ul>
+            <li><strong>torch.cond with CUDA Graphs:</strong> Control-flow regions using <code>torch.cond</code> can now be captured and replayed as part of CUDA Graphs.</li>
+            <li><strong>torch.cuda.graph(enable_annotations=...):</strong> New kwarg on the CUDA Graph capture context to inject NVTX-style annotations into captured graphs.</li>
+            <li><strong>CUDA Green Context — Workqueue Limit:</strong> Green Context now supports a workqueue limit, giving finer-grained control over resource partitioning.</li>
+        </ul>
+
+        <h3>Inductor Backends</h3>
+        <ul>
+            <li><strong>Inductor XPU GEMM via SYCL-TLA:</strong> Intel GPU GEMM in Inductor can now target SYCL-TLA (Intel CUTLASS), closing the gap with the CUDA CUTLASS backend.</li>
+            <li><strong>Inductor TMA for Lazy Triton Kernel Compilation:</strong> Inductor's lazy Triton kernel compilation path now supports TMA descriptors on Hopper.</li>
+            <li><strong>Inductor DeviceInterface for TPU (Pallas):</strong> Initial DeviceInterface for TPU alongside Pallas backend improvements including scalar prefetch/indirect access, strided access via reshape, tiling, scalar outputs, and copy elimination.</li>
+        </ul>
+
+        <h3>Profiler</h3>
+        <ul>
+            <li><strong>Kineto: NCCL Collective Sequence Numbers:</strong> NCCL collective traces now carry a <code>seq_num</code> field, making it easier to align traces across ranks.</li>
+            <li><strong>Profiler events() Flow / Activity Metadata:</strong> <code>events()</code> now returns flow ids, flow types, activity types, and unfinished / Python events, enabling richer post-hoc analysis.</li>
+        </ul>
+
+        <h3>Export</h3>
+        <ul>
+            <li><strong>torch.export — Expanded dtype Serde:</strong> <code>torch.export.save</code> now supports <code>torch.uint32</code> / <code>torch.uint64</code>, and <code>float8_e8m0fnu</code> round-trips through export serde.</li>
+        </ul>
+
+        <h3>NN / Frontend</h3>
+        <ul>
+            <li><strong>torch.backends.python_native (Native DSL):</strong> New surface under <code>torch.backends</code> landed as part of the "Native DSL" work.</li>
+            <li><strong>Fused Adagrad — Python Frontend:</strong> The fused-adagrad Python frontend landed.</li>
+            <li><strong>torch.nn.init on Meta / 0-Element Tensors:</strong> Init methods (including <code>trunc_normal_</code>) now work on meta-device and zero-element tensors.</li>
+        </ul>
+
+        <h3>Platform Enablement</h3>
+        <ul>
+            <li><strong>XPU: FMA-based addcdiv Lowering:</strong> Fused multiply-add lowering for <code>addcdiv</code> on Intel GPUs.</li>
+            <li><strong>Arm: Full AArch64 PR CI:</strong> Every pull request now runs AArch64 tests on Graviton 4 / Neoverse V2.</li>
+            <li><strong>Elastic: Windows stdout/stderr Redirects:</strong> torchrun-style elastic launches now support stdout/stderr redirects on Windows.</li>
+        </ul>
+        </div>
+        </details>
+    </section>
+
+    <footer>
+        <p>Generated on 2026-05-14 | AIPCC PyTorch Team</p>
+        <p>Pipeline: <a href="https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/2523216232" target="_blank">2523216232</a></p>
+    </footer>
+</body>
+</html>
