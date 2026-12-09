@@ -98,6 +98,17 @@ h2 { margin-bottom: 0; font-size: 1.15rem; letter-spacing: -0.012em; }
 .workspace-tabs a:hover { color: var(--text); }
 .workspace-tabs a[aria-current="page"] { background: var(--surface); box-shadow: 0 1px 2px rgb(15 23 42 / 0.1); color: var(--text); }
 
+.team-intro { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(15rem, 0.75fr); gap: 2rem; margin-bottom: 1.5rem; padding: clamp(1.3rem, 3vw, 2.1rem); border: 1px solid var(--border); border-radius: 1rem; background: linear-gradient(135deg, var(--surface), var(--surface-subtle)); box-shadow: var(--shadow); }
+.team-intro-copy h2 { max-width: 37rem; font-size: clamp(1.55rem, 2.8vw, 2.35rem); line-height: 1.12; letter-spacing: -0.035em; }
+.team-intro-copy > p:not(.eyebrow) { max-width: 44rem; margin: 0; color: var(--text-muted); font-size: 0.96rem; line-height: 1.65; }
+.primary-link { display: inline-flex; gap: 0.45rem; align-items: center; margin-top: 1.2rem; padding: 0.62rem 0.85rem; border-radius: 0.55rem; background: var(--accent); color: white; font-size: 0.84rem; font-weight: 700; text-decoration: none; }
+.primary-link:hover { filter: brightness(1.08); }
+.team-intro-focus { display: grid; align-content: center; gap: 0.9rem; margin: 0; }
+.team-intro-focus div { padding: 0.95rem 0; border-top: 1px solid var(--border); }
+.team-intro-focus div:last-child { border-bottom: 1px solid var(--border); }
+.team-intro-focus dt { color: var(--text-muted); font-size: 0.71rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
+.team-intro-focus dd { margin: 0.35rem 0 0; color: var(--text); font-size: 0.86rem; font-weight: 600; line-height: 1.42; }
+
 .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .summary-card, .panel, .domain-card { border: 1px solid var(--border); border-radius: 0.8rem; background: var(--surface); box-shadow: var(--shadow); }
 .summary-card { display: flex; min-height: 10.5rem; flex-direction: column; padding: 1.25rem; }
@@ -164,6 +175,9 @@ h2 { margin-bottom: 0; font-size: 1.15rem; letter-spacing: -0.012em; }
   .two-column { grid-template-columns: 1fr; }
   .report-layout { grid-template-columns: 1fr; }
   .report-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .team-intro { grid-template-columns: 1fr; gap: 1rem; }
+  .team-intro-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .team-intro-focus div:last-child { border-bottom: 0; }
 }
 
 @media (max-width: 640px) {
@@ -180,6 +194,8 @@ h2 { margin-bottom: 0; font-size: 1.15rem; letter-spacing: -0.012em; }
   .report-list { grid-template-columns: 1fr; }
   .report-viewer-header { align-items: flex-start; flex-direction: column; }
   .report-frame { min-height: 68vh; }
+  .team-intro-focus { grid-template-columns: 1fr; }
+  .team-intro-focus div:last-child { border-bottom: 1px solid var(--border); }
   .action-list li { grid-template-columns: 1.5rem 1fr; }
   .action-domain { grid-column: 2; }
 }

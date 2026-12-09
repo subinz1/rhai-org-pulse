@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "mode": "fixture",
   "generatedAt": null,
-  "title": "PyTorch operational workspace",
-  "description": "A read-only map of the systems that carry PyTorch from change to evidence. Current values are an integration fixture, not production health.",
+  "title": "PyTorch Engineering",
+  "description": "A read-only workspace for the systems that carry PyTorch from change to evidence. Current values are an integration fixture, not production health.",
   "domains": [
     {
       "id": "ci",
