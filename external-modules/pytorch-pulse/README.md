@@ -34,6 +34,9 @@ Available reports cover PyTorch 2.11.0, 2.12.0, 2.12.1, 2.13.0, 2.14.0,
 2.14.1, and 2.15.0. To add a future release, place the report in `reports/` and
 add its version, label, and relative path to `reports` in `app.js`.
 
+The intended manifest-based publishing flow, validation boundary, and release
+checklist are documented in [Hermetic Release Reports publishing plan](./HERMETIC_RELEASE_REPORTS_PLAN.md).
+
 ## Static-module contract
 
 - `index.html` is the entry point expected by the Org Pulse static-module host.
