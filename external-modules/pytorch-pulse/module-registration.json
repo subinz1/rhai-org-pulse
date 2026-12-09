@@ -1,0 +1,10 @@
+{
+  "name": "PyTorch",
+  "slug": "pytorch",
+  "type": "git-static",
+  "description": "Read-only operational context for PyTorch CI, releases, CRCR, performance, and delivery.",
+  "icon": "activity",
+  "gitUrl": "https://github.com/subinz1/rhai-org-pulse.git",
+  "gitBranch": "pytorch-pulse-static-module",
+  "gitSubdirectory": "external-modules/pytorch-pulse"
+}

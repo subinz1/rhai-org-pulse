@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>PyTorch | Org Pulse</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="workspace" aria-labelledby="page-title">
+      <header class="workspace-header">
+        <div>
+          <p class="eyebrow">Module / PyTorch</p>
+          <h1 id="page-title">PyTorch operational workspace</h1>
+          <p id="page-description" class="lede">Loading the module snapshot…</p>
+        </div>
+        <div class="header-status" aria-label="Module state">
+          <span id="mode-badge" class="badge badge-fixture">Fixture</span>
+          <span id="generated-at" class="generated-at">Read-only module</span>
+        </div>
+      </header>
+
+      <section class="notice" aria-label="Data-source notice">
+        <div class="notice-mark" aria-hidden="true">i</div>
+        <p>
+          This workspace maps source ownership and integration readiness. It does not make release decisions, trigger workflows, or report production health until a verified snapshot is connected.
+        </p>
+      </section>
+
+      <section class="summary-grid" aria-label="Workspace summary">
+        <article class="summary-card">
+          <span class="summary-label">Operational domains</span>
+          <strong id="domain-count" class="summary-value">—</strong>
+          <span class="summary-detail">CI, performance, releases, CRCR, and delivery</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Integration candidates</span>
+          <strong id="candidate-count" class="summary-value">—</strong>
+          <span class="summary-detail">Read-only source contracts identified</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Planned contracts</span>
+          <strong id="planned-count" class="summary-value">—</strong>
+          <span class="summary-detail">Bounded APIs required before live use</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Write authority</span>
+          <strong class="summary-value summary-value-text">None</strong>
+          <span class="summary-detail">Source systems remain authoritative</span>
+        </article>
+      </section>
+
+      <section class="section" aria-labelledby="coverage-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Coverage</p>
+            <h2 id="coverage-title">Operational domains</h2>
+          </div>
+          <p>Each card identifies the source of truth and the boundary for this module.</p>
+        </div>
+        <div id="domain-grid" class="domain-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="two-column">
+        <article class="panel" aria-labelledby="action-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Action queue</p>
+              <h2 id="action-title">Integration sequence</h2>
+            </div>
+          </div>
+          <ol id="action-list" class="action-list"></ol>
+        </article>
+
+        <article class="panel" aria-labelledby="source-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Source map</p>
+              <h2 id="source-title">Evidence ownership</h2>
+            </div>
+          </div>
+          <ul id="source-list" class="source-list"></ul>
+        </article>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

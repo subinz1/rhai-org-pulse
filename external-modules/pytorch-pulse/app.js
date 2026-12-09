@@ -1,0 +1,118 @@
+(function () {
+  'use strict';
+
+  const documentElement = document.documentElement;
+  const query = new URLSearchParams(window.location.search);
+
+  function applyTheme(theme) {
+    if (theme === 'dark' || theme === 'light') {
+      documentElement.dataset.theme = theme;
+    }
+  }
+
+  applyTheme(query.get('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  window.addEventListener('message', (event) => {
+    if (event.data?.type === 'theme-change') {
+      applyTheme(event.data.theme);
+    }
+  });
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function statusLabel(status) {
+    return status === 'candidate' ? 'Candidate source' : 'Planned';
+  }
+
+  function statusClass(status) {
+    return status === 'candidate' ? 'badge-candidate' : 'badge-planned';
+  }
+
+  function setText(id, value) {
+    document.getElementById(id).textContent = value;
+  }
+
+  function renderDomains(domains) {
+    const grid = document.getElementById('domain-grid');
+    grid.replaceChildren();
+
+    for (const domain of domains) {
+      const card = element('article', 'domain-card');
+      const top = element('div', 'domain-card-top');
+      const heading = element('h3', null, domain.name);
+      const badge = element('span', `badge ${statusClass(domain.status)}`, statusLabel(domain.status));
+      top.append(heading, badge);
+      card.append(
+        top,
+        element('p', 'domain-description', domain.description),
+        element('p', 'source-label', 'Source of truth'),
+        element('p', 'source-name', domain.source),
+        element('p', 'domain-detail', domain.detail)
+      );
+      grid.append(card);
+    }
+  }
+
+  function renderActions(actions) {
+    const list = document.getElementById('action-list');
+    list.replaceChildren();
+
+    for (const action of actions) {
+      const item = document.createElement('li');
+      const copy = document.createElement('div');
+      copy.append(element('strong', null, action.title), element('p', null, action.detail));
+      item.append(copy, element('span', 'action-domain', action.domain));
+      list.append(item);
+    }
+  }
+
+  function renderSources(sources) {
+    const list = document.getElementById('source-list');
+    list.replaceChildren();
+
+    for (const source of sources) {
+      const item = document.createElement('li');
+      const copy = document.createElement('div');
+      copy.append(element('strong', null, source.name), element('p', null, source.role));
+      item.append(copy, element('span', `badge ${statusClass(source.status)}`, statusLabel(source.status)));
+      list.append(item);
+    }
+  }
+
+  function renderSnapshot(snapshot) {
+    const domains = Array.isArray(snapshot.domains) ? snapshot.domains : [];
+    const candidates = domains.filter((domain) => domain.status === 'candidate').length;
+    const planned = domains.filter((domain) => domain.status === 'planned').length;
+
+    setText('page-title', snapshot.title || 'PyTorch operational workspace');
+    setText('page-description', snapshot.description || 'No description is available for this module.');
+    setText('domain-count', String(domains.length));
+    setText('candidate-count', String(candidates));
+    setText('planned-count', String(planned));
+    setText('mode-badge', snapshot.mode === 'fixture' ? 'Fixture' : 'Snapshot');
+    document.getElementById('mode-badge').className = `badge ${snapshot.mode === 'fixture' ? 'badge-fixture' : 'badge-candidate'}`;
+    setText('generated-at', snapshot.generatedAt ? `Published ${new Date(snapshot.generatedAt).toLocaleString()}` : 'Integration fixture');
+
+    renderDomains(domains);
+    renderActions(Array.isArray(snapshot.actions) ? snapshot.actions : []);
+    renderSources(Array.isArray(snapshot.sources) ? snapshot.sources : []);
+  }
+
+  async function loadSnapshot() {
+    const response = await fetch('data/snapshot.json', { cache: 'no-store' });
+    if (!response.ok) {
+      throw new Error(`Snapshot request failed (${response.status})`);
+    }
+    return response.json();
+  }
+
+  loadSnapshot().then(renderSnapshot).catch((error) => {
+    const message = element('p', 'error', `The PyTorch module snapshot could not be loaded: ${error.message}`);
+    document.querySelector('.workspace-header').after(message);
+  });
+})();

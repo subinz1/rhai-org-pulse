@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "mode": "fixture",
+  "generatedAt": null,
+  "title": "PyTorch operational workspace",
+  "description": "A read-only map of the systems that carry PyTorch from change to evidence. Current values are an integration fixture, not production health.",
+  "domains": [
+    {
+      "id": "ci",
+      "name": "CI and QA",
+      "status": "candidate",
+      "description": "Hermetic build outcomes, configurations, test suites, and release-scoped known issues.",
+      "source": "PyTorch CI Dashboard API",
+      "detail": "Consume its read-only build and QA summaries; preserve GitLab and issue-tracker ownership."
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "status": "candidate",
+      "description": "QA and distributed benchmark availability with explicit baseline-to-candidate comparisons.",
+      "source": "Performance dashboard contract",
+      "detail": "Keep QA and distributed benchmark semantics separate; do not collapse them into one score."
+    },
+    {
+      "id": "release",
+      "name": "Release readiness",
+      "status": "candidate",
+      "description": "Versioned build evidence, validation results, release gates, and known-issue context.",
+      "source": "Release Portal and selected-build evidence",
+      "detail": "Surface the existing release conclusion and evidence links without independently making a go/no-go decision."
+    },
+    {
+      "id": "crcr",
+      "name": "CRCR",
+      "status": "planned",
+      "description": "Cross-repository PR and nightly compatibility evidence, downstream status, and readiness context.",
+      "source": "PyTorch HUD CRCR aggregate",
+      "detail": "The first integration needs a bounded aggregate contract and direct HUD links; PR and nightly evidence stay distinct."
+    },
+    {
+      "id": "delivery",
+      "name": "Delivery",
+      "status": "planned",
+      "description": "Cross-domain blockers, milestones, incidents, and ownership context.",
+      "source": "Approved tracker aggregate",
+      "detail": "Only summarize accountable work. The source tracker remains authoritative for assignment and workflow."
+    }
+  ],
+  "sources": [
+    {
+      "name": "PyTorch CI Dashboard",
+      "status": "candidate",
+      "role": "Read-only CI, QA, performance, and release-report summaries with bounded caching."
+    },
+    {
+      "name": "Release Portal",
+      "status": "candidate",
+      "role": "Release milestones, artifacts, workflow validation, and evidence collection."
+    },
+    {
+      "name": "CRCR HUD",
+      "status": "planned",
+      "role": "Compatibility matrices, downstream evidence, readiness criteria, and decision audit links."
+    },
+    {
+      "name": "Delivery tracker",
+      "status": "planned",
+      "role": "Release-critical ownership, blocker, milestone, and resolution context."
+    }
+  ],
+  "actions": [
+    {
+      "domain": "CI and QA",
+      "title": "Wire the published CI Dashboard summary",
+      "detail": "Use the existing read-only service contract instead of adding browser-side GitLab or tracker collection."
+    },
+    {
+      "domain": "CRCR",
+      "title": "Define a bounded aggregate contract",
+      "detail": "Represent PR posture, nightly posture, backend readiness, and audit evidence as separate fields."
+    },
+    {
+      "domain": "Delivery",
+      "title": "Agree on the minimal tracker aggregate",
+      "detail": "Preserve source-system owner, priority, milestone, and issue links before introducing a delivery view."
+    }
+  ]
+}
