@@ -149,11 +149,6 @@
     document.querySelector('[data-view-panel="reports"]').hidden = !reportsView;
     document.body.classList.toggle('showing-reports', reportsView);
 
-    for (const link of document.querySelectorAll('[data-view-link]')) {
-      const selected = link.dataset.viewLink === (reportsView ? 'reports' : 'overview');
-      link.setAttribute('aria-current', selected ? 'page' : 'false');
-    }
-
     const modeBadge = document.getElementById('mode-badge');
     if (reportsView) {
       setText('page-title', 'PyTorch Hermetic Release Reports');
