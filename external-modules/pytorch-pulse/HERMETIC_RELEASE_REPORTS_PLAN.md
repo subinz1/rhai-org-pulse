@@ -10,14 +10,15 @@ published report.
 
 ## Current implementation
 
-The static module currently contains seven report documents and a small
-catalogue in [`app.js`](./app.js). Adding a release is a manual change: add the
-HTML file, add a catalogue entry, commit it to the module branch, and sync the
-Git Static module.
+The static module currently contains seven preserved report documents. Two
+files are byte-identical 2.14.1 copies, so the manifest exposes six unique
+releases. [`data/release-reports.json`](./data/release-reports.json) is the
+catalogue of record; [`app.js`](./app.js) reads it and preserves the existing
+short-form deep links for older reports.
 
-This is suitable while the report set is small, but it makes application code
-part of every report publication. The target design replaces the hard-coded
-catalogue with a validated manifest that the release pipeline can update.
+Adding a release now requires an HTML report and one manifest entry rather than
+a browser-code change. The target design adds package validation and pipeline
+automation around that manifest.
 
 ## Useful links
 
@@ -102,7 +103,7 @@ Before automating publication, confirm all of the following:
 **Exit criteria:** ownership, report audience, retention expectations, and
 external-asset policy are documented.
 
-### Phase 1 — introduce the manifest without changing evidence
+### Phase 1 — introduce the manifest without changing evidence — completed
 
 - Add `data/release-reports.json` using the seven existing documents.
 - Replace the `reports` array in [`app.js`](./app.js) with a manifest fetch.
@@ -111,7 +112,8 @@ external-asset policy are documented.
 
 **Exit criteria:** every current report is present exactly once, selecting a
 report loads the existing HTML byte-for-byte, and a direct report URL remains
-stable.
+stable. The baseline has six unique catalogue records; the duplicate 2.14 HTML
+file remains preserved but is not listed as a false 2.14.0 release.
 
 ### Phase 2 — validate the publication package
 

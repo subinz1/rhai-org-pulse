@@ -30,9 +30,15 @@ under `reports/` and renders the selected report in an isolated frame. The
 reports are not transformed into module data: their content remains unchanged,
 and this module does not calculate or approve the release status they show.
 
-Available reports cover PyTorch 2.11.0, 2.12.0, 2.12.1, 2.13.0, 2.14.0,
-2.14.1, and 2.15.0. To add a future release, place the report in `reports/` and
-add its version, label, and relative path to `reports` in `app.js`.
+The manifest-backed catalogue covers PyTorch 2.11.0, 2.12.0, 2.12.1, 2.13.0,
+2.14.1, and 2.15.0. The two checked-in 2.14 report files are byte-identical and
+both describe 2.14.1; the catalogue intentionally exposes a single canonical
+2.14.1 entry without deleting the preserved duplicate source file.
+
+To add a future release, place the report in `reports/` and add one complete
+semantic-version entry to `data/release-reports.json`. The entry records the
+report path, source revision, primary pipeline, upstream release link, and
+SHA-256 digest; `app.js` reads the manifest and needs no release-specific edit.
 
 The intended manifest-based publishing flow, validation boundary, and release
 checklist are documented in [Hermetic Release Reports publishing plan](./HERMETIC_RELEASE_REPORTS_PLAN.md).

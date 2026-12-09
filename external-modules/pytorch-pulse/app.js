@@ -4,15 +4,7 @@
   const documentElement = document.documentElement;
   const query = new URLSearchParams(window.location.search);
   let snapshot;
-  const reports = [
-    { version: '2.11', label: 'PyTorch 2.11.0', path: 'reports/release_report_torch_2_11.html' },
-    { version: '2.12', label: 'PyTorch 2.12.0', path: 'reports/release_report_torch_2_12.html' },
-    { version: '2.12.1', label: 'PyTorch 2.12.1', path: 'reports/release_report_torch_2_12_1.html' },
-    { version: '2.13', label: 'PyTorch 2.13.0', path: 'reports/release_report_torch_2_13.html' },
-    { version: '2.14', label: 'PyTorch 2.14.0', path: 'reports/release_report_torch_2_14.html' },
-    { version: '2.14.1', label: 'PyTorch 2.14.1', path: 'reports/release_report_torch_2_14_1.html' },
-    { version: '2.15', label: 'PyTorch 2.15.0', path: 'reports/release_report_torch_2_15.html' },
-  ];
+  let reports = [];
 
   function applyTheme(theme) {
     if (theme === 'dark' || theme === 'light') {
@@ -115,8 +107,19 @@
     renderRoute();
   }
 
+  function compareVersions(left, right) {
+    const leftParts = left.split('.').map(Number);
+    const rightParts = right.split('.').map(Number);
+    for (let index = 0; index < Math.max(leftParts.length, rightParts.length); index += 1) {
+      const difference = (leftParts[index] || 0) - (rightParts[index] || 0);
+      if (difference !== 0) return difference;
+    }
+    return 0;
+  }
+
   function findReport(version) {
-    return reports.find((report) => report.version === version) || reports[reports.length - 1];
+    if (!reports.length) return undefined;
+    return reports.find((report) => report.version === version || report.legacyVersions?.includes(version)) || reports[reports.length - 1];
   }
 
   function renderReportList(selectedVersion) {
@@ -166,12 +169,48 @@
 
     if (!reportsView) return;
 
+    if (!report) {
+      document.getElementById('report-version').textContent = 'Loading release reports…';
+      document.getElementById('report-open').removeAttribute('href');
+      document.getElementById('report-frame').removeAttribute('src');
+      return;
+    }
+
     const frame = document.getElementById('report-frame');
     const openLink = document.getElementById('report-open');
     document.getElementById('report-version').textContent = report.label;
     openLink.href = report.path;
     frame.src = report.path;
     renderReportList(report.version);
+    renderReportMetadata(report);
+  }
+
+  function renderReportMetadata(report) {
+    const details = document.getElementById('report-metadata');
+    const buildDate = report.reportBuildAt || report.reportBuildDate;
+    details.replaceChildren();
+
+    const metadata = [
+      ['Source revision', report.sourceSha],
+      ['Document SHA-256', report.sha256],
+      ['Report build', buildDate],
+    ].filter(([, value]) => value);
+
+    for (const [label, value] of metadata) {
+      const item = element('div', 'report-metadata-item');
+      item.append(element('dt', null, label), element('dd', null, value));
+      details.append(item);
+    }
+
+    if (report.primaryPipeline?.url) {
+      const item = element('div', 'report-metadata-item');
+      const link = element('a', null, `Pipeline #${report.primaryPipeline.id}`);
+      link.href = report.primaryPipeline.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      item.append(element('dt', null, 'Primary pipeline'), link);
+      details.append(item);
+    }
   }
 
   async function loadSnapshot() {
@@ -182,11 +221,36 @@
     return response.json();
   }
 
+  async function loadReports() {
+    const response = await fetch('data/release-reports.json', { cache: 'no-store' });
+    if (!response.ok) {
+      throw new Error(`Release-report manifest request failed (${response.status})`);
+    }
+    const manifest = await response.json();
+    if (manifest.schemaVersion !== 1 || !Array.isArray(manifest.reports)) {
+      throw new Error('Release-report manifest has an unsupported format');
+    }
+    reports = [...manifest.reports].sort((left, right) => compareVersions(left.version, right.version));
+    const latestReport = reports[reports.length - 1];
+    if (!latestReport) {
+      throw new Error('Release-report manifest contains no reports');
+    }
+    document.getElementById('report-count').textContent = String(reports.length);
+    document.getElementById('report-coverage').textContent = `${reports[0].version}–${latestReport.version}`;
+    document.getElementById('latest-report-link').href = `#reports/${latestReport.version}`;
+    renderRoute();
+  }
+
   window.addEventListener('hashchange', renderRoute);
   renderRoute();
 
   loadSnapshot().then(renderSnapshot).catch((error) => {
     const message = element('p', 'error', `The PyTorch module snapshot could not be loaded: ${error.message}`);
+    document.querySelector('.workspace-header').after(message);
+  });
+
+  loadReports().catch((error) => {
+    const message = element('p', 'error', `The release-report catalogue could not be loaded: ${error.message}`);
     document.querySelector('.workspace-header').after(message);
   });
 })();

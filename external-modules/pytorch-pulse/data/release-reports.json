@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "publishedAt": "2026-12-09T09:03:58Z",
+  "reports": [
+    {
+      "version": "2.11.0",
+      "legacyVersions": ["2.11"],
+      "label": "PyTorch 2.11.0",
+      "path": "reports/release_report_torch_2_11.html",
+      "reportBuildAt": "2026-03-24T00:34:40Z",
+      "publishedAt": "2026-12-09T09:03:58Z",
+      "sourceSha": "70d99e998b4955e0049d13a98d77ae1b14db1f45",
+      "primaryPipeline": {
+        "provider": "gitlab",
+        "project": "redhat/rhel-ai/team-pytorch/torch-hermetic-build",
+        "id": 2403650333,
+        "url": "https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/2403650333"
+      },
+      "relatedPipelines": [],
+      "upstreamReleaseUrl": "https://github.com/pytorch/pytorch/releases/tag/v2.11.0",
+      "sha256": "1e7b3f6a7fa49cd3c6da581b88c82bd6f1d9f35ac675671f7a01a2773415f77a"
+    },
+    {
+      "version": "2.12.0",
+      "legacyVersions": ["2.12"],
+      "label": "PyTorch 2.12.0",
+      "path": "reports/release_report_torch_2_12.html",
+      "reportBuildAt": "2026-05-14T00:40:52Z",
+      "publishedAt": "2026-12-09T09:03:58Z",
+      "sourceSha": "0d62256a2b23365f8e1604297eb23a6545102aa8",
+      "primaryPipeline": {
+        "provider": "gitlab",
+        "project": "redhat/rhel-ai/team-pytorch/torch-hermetic-build",
+        "id": 2523216232,
+        "url": "https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/2523216232"
+      },
+      "relatedPipelines": [],
+      "upstreamReleaseUrl": "https://github.com/pytorch/pytorch/releases/tag/v2.12.0",
+      "sha256": "06af7eb11a007f83ecbce17a9e49d4f4f605a242775dda1d03735a5027379316"
+    },
+    {
+      "version": "2.12.1",
+      "label": "PyTorch 2.12.1",
+      "path": "reports/release_report_torch_2_12_1.html",
+      "reportBuildAt": "2026-06-25T20:41:31Z",
+      "publishedAt": "2026-12-09T09:03:58Z",
+      "sourceSha": "7269437d655783a26cba32aa88195b741ff496aa",
+      "primaryPipeline": {
+        "provider": "gitlab",
+        "project": "redhat/rhel-ai/team-pytorch/torch-hermetic-build",
+        "id": 2628826867,
+        "url": "https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/2628826867"
+      },
+      "relatedPipelines": [],
+      "upstreamReleaseUrl": "https://github.com/pytorch/pytorch/releases/tag/v2.12.1",
+      "sha256": "834ce632533c717bb51976f09b539240e97e8537eb2bbef139add315c9b6995a"
+    },
+    {
+      "version": "2.13.0",
+      "legacyVersions": ["2.13"],
+      "label": "PyTorch 2.13.0",
+      "path": "reports/release_report_torch_2_13.html",
+      "reportBuildAt": "2026-07-09T02:28:04Z",
+      "publishedAt": "2026-12-09T09:03:58Z",
+      "sourceSha": "cf30153c4c131c8164ee7798e5022d810682e2cb",
+      "primaryPipeline": {
+        "provider": "gitlab",
+        "project": "redhat/rhel-ai/team-pytorch/torch-hermetic-build",
+        "id": 2663352850,
+        "url": "https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/2663352850"
+      },
+      "relatedPipelines": [
+        {
+          "purpose": "Hermetic performance comparison against PyTorch 2.12.1",
+          "project": "redhat/rhel-ai/redhat-pytorch-ci",
+          "id": 2664715248,
+          "url": "https://gitlab.com/redhat/rhel-ai/redhat-pytorch-ci/-/pipelines/2664715248"
+        }
+      ],
+      "upstreamReleaseUrl": "https://github.com/pytorch/pytorch/releases/tag/v2.13.0",
+      "sha256": "21104510dfdbd8b6d4bca668bfdb94fbccfabeb3b9ca7ffadca761ee500b4d02"
+    },
+    {
+      "version": "2.14.1",
+      "legacyVersions": ["2.14"],
+      "label": "PyTorch 2.14.1",
+      "path": "reports/release_report_torch_2_14_1.html",
+      "reportBuildDate": "2026-10-01",
+      "publishedAt": "2026-12-09T09:03:58Z",
+      "sourceSha": "5c4886908584029761b579af026dcfb627c84070",
+      "primaryPipeline": {
+        "provider": "gitlab",
+        "project": "redhat/rhel-ai/team-pytorch/torch-hermetic-build",
+        "id": 2900721281,
+        "url": "https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/2900721281"
+      },
+      "relatedPipelines": [
+        {
+          "purpose": "ROCm remediation and upload",
+          "project": "redhat/rhel-ai/team-pytorch/torch-hermetic-build",
+          "id": 2902176163,
+          "url": "https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/2902176163"
+        }
+      ],
+      "upstreamReleaseUrl": "https://github.com/pytorch/pytorch/releases/tag/v2.14.1",
+      "sha256": "bec2201bf554e093e4b376809566a0a44abac41f6fa803993c30f1b79890746a"
+    },
+    {
+      "version": "2.15.0",
+      "legacyVersions": ["2.15"],
+      "label": "PyTorch 2.15.0",
+      "path": "reports/release_report_torch_2_15.html",
+      "reportBuildDate": "2026-10-28",
+      "publishedAt": "2026-12-09T09:03:58Z",
+      "sourceSha": "31a77fc9c0a7c6fff15a1ff58c743f53b1a9d457",
+      "primaryPipeline": {
+        "provider": "gitlab",
+        "project": "redhat/rhel-ai/team-pytorch/torch-hermetic-build",
+        "id": 3000432171,
+        "url": "https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/3000432171"
+      },
+      "relatedPipelines": [
+        {
+          "purpose": "Hermetic performance comparison against PyTorch 2.14",
+          "project": "redhat/rhel-ai/team-pytorch/torch-hermetic-build",
+          "id": 3019020670,
+          "url": "https://gitlab.com/redhat/rhel-ai/team-pytorch/torch-hermetic-build/-/pipelines/3019020670"
+        }
+      ],
+      "upstreamReleaseUrl": "https://github.com/pytorch/pytorch/releases/tag/v2.15.0",
+      "sha256": "5a3a3830df47c3a5157125f7199efaec79239fd24bb420cb80d88c75a07be863"
+    }
+  ]
+}

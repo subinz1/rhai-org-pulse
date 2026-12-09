@@ -29,7 +29,7 @@
             <p>
               PyTorch Engineering brings together CI, performance, release, compatibility, and delivery evidence so maintainers can understand the state of a change or release without losing the source context behind it.
             </p>
-            <a class="primary-link" href="#reports/2.15">Explore Hermetic Release Reports <span aria-hidden="true">→</span></a>
+            <a id="latest-report-link" class="primary-link" href="#reports/2.15.0">Explore Hermetic Release Reports <span aria-hidden="true">→</span></a>
           </div>
           <dl class="team-intro-focus">
             <div>
@@ -120,11 +120,11 @@
           <dl class="report-summary" aria-label="Release report collection summary">
             <div>
               <dt>Reports</dt>
-              <dd>7</dd>
+              <dd id="report-count">—</dd>
             </div>
             <div>
               <dt>Coverage</dt>
-              <dd>2.11–2.15</dd>
+              <dd id="report-coverage">—</dd>
             </div>
           </dl>
         </div>
@@ -153,6 +153,7 @@
                 <a id="report-open" class="report-open" target="_blank" rel="noopener">Open document</a>
               </div>
             </div>
+            <dl id="report-metadata" class="report-metadata" aria-label="Report provenance"></dl>
             <div class="report-document">
               <iframe id="report-frame" class="report-frame" title="PyTorch Hermetic Release Report"></iframe>
             </div>
