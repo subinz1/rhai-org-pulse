@@ -113,33 +113,53 @@
       </div>
 
       <section class="release-reports" data-view-panel="reports" hidden aria-labelledby="report-title">
-        <div class="report-heading">
-          <div>
-            <p class="eyebrow">Release evidence</p>
-            <h2 id="report-title">PyTorch Hermetic Release Reports</h2>
+        <div class="report-hero">
+          <div class="report-heading">
+            <div>
+              <p class="eyebrow">Release evidence</p>
+              <h2 id="report-title">A record of each hermetic release.</h2>
+            </div>
+            <p>Inspect the original release report without turning its evidence into an inferred status.</p>
           </div>
-          <p>Choose a release to inspect its original static report.</p>
+          <dl class="report-summary" aria-label="Release report collection summary">
+            <div>
+              <dt>Reports</dt>
+              <dd>7</dd>
+            </div>
+            <div>
+              <dt>Coverage</dt>
+              <dd>2.11–2.15</dd>
+            </div>
+          </dl>
         </div>
 
-        <div class="report-notice">
+        <div class="report-provenance">
           <div class="notice-mark" aria-hidden="true">i</div>
-          <p>Reports are preserved from the hermetic-release pipeline. This view does not recompute, modify, or approve the release evidence shown inside each report.</p>
+          <p>Each document is a preserved output of the hermetic-release pipeline. This workspace displays the report as published; it does not recalculate or approve the release evidence.</p>
         </div>
 
         <div class="report-layout">
           <aside class="report-list-panel" aria-label="Available release reports">
-            <p class="report-list-heading">Available reports</p>
+            <div class="report-list-header">
+              <p class="report-list-heading">Release catalogue</p>
+              <span class="report-list-caption">Select a report</span>
+            </div>
             <div id="report-list" class="report-list"></div>
           </aside>
           <article class="report-viewer">
             <div class="report-viewer-header">
               <div>
                 <p id="report-version" class="report-version">Release report</p>
-                <p class="report-viewer-detail">Published hermetic build evidence</p>
+                <p class="report-viewer-detail">Original hermetic build document</p>
               </div>
-              <a id="report-open" class="report-open" target="_blank" rel="noopener">Open report</a>
+              <div class="report-actions">
+                <span class="report-document-status">Preserved document</span>
+                <a id="report-open" class="report-open" target="_blank" rel="noopener">Open document</a>
+              </div>
             </div>
-            <iframe id="report-frame" class="report-frame" title="PyTorch Hermetic Release Report"></iframe>
+            <div class="report-document">
+              <iframe id="report-frame" class="report-frame" title="PyTorch Hermetic Release Report"></iframe>
+            </div>
           </article>
         </div>
       </section>

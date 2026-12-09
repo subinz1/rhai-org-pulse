@@ -3,6 +3,7 @@
 
   const documentElement = document.documentElement;
   const query = new URLSearchParams(window.location.search);
+  let snapshot;
   const reports = [
     { version: '2.11', label: 'PyTorch 2.11.0', path: 'reports/release_report_torch_2_11.html' },
     { version: '2.12', label: 'PyTorch 2.12.0', path: 'reports/release_report_torch_2_12.html' },
@@ -93,7 +94,8 @@
     }
   }
 
-  function renderSnapshot(snapshot) {
+  function renderSnapshot(nextSnapshot) {
+    snapshot = nextSnapshot;
     const domains = Array.isArray(snapshot.domains) ? snapshot.domains : [];
     const candidates = domains.filter((domain) => domain.status === 'candidate').length;
     const planned = domains.filter((domain) => domain.status === 'planned').length;
@@ -110,6 +112,7 @@
     renderDomains(domains);
     renderActions(Array.isArray(snapshot.actions) ? snapshot.actions : []);
     renderSources(Array.isArray(snapshot.sources) ? snapshot.sources : []);
+    renderRoute();
   }
 
   function findReport(version) {
@@ -127,6 +130,9 @@
       button.dataset.reportVersion = report.version;
       button.setAttribute('aria-pressed', String(report.version === selectedVersion));
       button.append(element('span', 'report-option-version', report.version), element('span', 'report-option-label', report.label));
+      if (report === reports[reports.length - 1]) {
+        button.append(element('span', 'report-option-latest', 'Latest report'));
+      }
       button.addEventListener('click', () => {
         window.location.hash = `reports/${report.version}`;
       });
@@ -141,10 +147,26 @@
 
     document.querySelector('[data-view-panel="overview"]').hidden = reportsView;
     document.querySelector('[data-view-panel="reports"]').hidden = !reportsView;
+    document.body.classList.toggle('showing-reports', reportsView);
 
     for (const link of document.querySelectorAll('[data-view-link]')) {
       const selected = link.dataset.viewLink === (reportsView ? 'reports' : 'overview');
       link.setAttribute('aria-current', selected ? 'page' : 'false');
+    }
+
+    const modeBadge = document.getElementById('mode-badge');
+    if (reportsView) {
+      setText('page-title', 'PyTorch Hermetic Release Reports');
+      setText('page-description', 'Published release evidence from the hermetic build pipeline, retained as original documents.');
+      setText('mode-badge', 'Published evidence');
+      modeBadge.className = 'badge badge-report';
+      setText('generated-at', 'Read-only document collection');
+    } else if (snapshot) {
+      setText('page-title', snapshot.title || 'PyTorch Engineering');
+      setText('page-description', snapshot.description || 'No description is available for this module.');
+      setText('mode-badge', snapshot.mode === 'fixture' ? 'Fixture' : 'Snapshot');
+      modeBadge.className = `badge ${snapshot.mode === 'fixture' ? 'badge-fixture' : 'badge-candidate'}`;
+      setText('generated-at', snapshot.generatedAt ? `Published ${new Date(snapshot.generatedAt).toLocaleString()}` : 'Integration fixture');
     }
 
     if (!reportsView) return;
