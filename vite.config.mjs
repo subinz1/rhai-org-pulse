@@ -9,6 +9,25 @@ const config = createViteConfig();
 
 const MIME = { '.html': 'text/html', '.json': 'application/json', '.css': 'text/css', '.js': 'application/javascript' };
 
+// The core proxy keeps local built-in module HTML in Vite. External modules
+// live on the API server instead, so only bypass an HTML request when the
+// matching source file exists in this checkout.
+const modulesProxy = config.server?.proxy?.['/modules'];
+if (modulesProxy) {
+  modulesProxy.bypass = (req) => {
+    const requestPath = decodeURIComponent((req.url || '').split('?')[0]);
+    if (!/\.html$/i.test(requestPath)) return undefined;
+
+    const localFile = path.resolve(__dirname, `.${requestPath}`);
+    const localModulesRoot = path.resolve(__dirname, 'modules');
+    if (localFile.startsWith(`${localModulesRoot}${path.sep}`) && fs.existsSync(localFile)) {
+      return req.url;
+    }
+
+    return undefined;
+  };
+}
+
 // Test dashboard serving plugin - handles both development and production
 config.plugins.push({
   name: 'serve-test-dashboard',
